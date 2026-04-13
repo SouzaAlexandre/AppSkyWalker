@@ -1,0 +1,245 @@
+<Window x:Class="AppSkyWalker.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:AppSkyWalker"
+        mc:Ignorable="d"
+        Title="AppSkyWalker"
+        Height="320"
+        Width="380"
+        MinHeight="320"
+        MinWidth="360"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="True">
+    <Window.Resources>
+        <SolidColorBrush x:Key="ComboBackgroundBrush" Color="#a1a1a1"/>
+        <SolidColorBrush x:Key="ComboForegroundBrush" Color="#a1a1a1"/>
+        <SolidColorBrush x:Key="ComboBorderBrush" Color="#44628F"/>
+        <SolidColorBrush x:Key="ComboPopupBackgroundBrush" Color="#1A2F4E"/>
+        <SolidColorBrush x:Key="ComboPopupForegroundBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="ComboSelectedBrush" Color="#2563EB"/>
+        <SolidColorBrush x:Key="ComboHoverBrush" Color="#2B4773"/>
+
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource ComboPopupForegroundBrush}"/>
+            <Setter Property="Background" Value="{StaticResource ComboPopupBackgroundBrush}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Style.Triggers>
+                <Trigger Property="IsHighlighted" Value="True">
+                    <Setter Property="Background" Value="{StaticResource ComboHoverBrush}"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource ComboSelectedBrush}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="{StaticResource ComboForegroundBrush}"/>
+            <Setter Property="Background" Value="{StaticResource ComboBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ComboBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="ChromeBorder"
+            Background="#172C4C"
+            BorderBrush="#31486E"
+            BorderThickness="1"
+            CornerRadius="10">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="34"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0"
+                    Background="#10213B"
+                    CornerRadius="10,10,0,0"
+                    MouseLeftButtonDown="TitleBar_OnMouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Image Grid.Column="0"
+                           Width="18"
+                           Height="18"
+                           Margin="10,0,8,0"
+                           VerticalAlignment="Center"
+                           Source="Assets/clock.png"/>
+
+                    <TextBlock Grid.Column="1"
+                               VerticalAlignment="Center"
+                               Foreground="#F3F4F6"
+                               FontWeight="SemiBold"
+                               Text="AppSkyWalker"/>
+
+                    <Button Grid.Column="2"
+                            Width="36"
+                            Height="26"
+                            Margin="0,4,4,4"
+                            Background="#20375C"
+                            BorderThickness="0"
+                            Foreground="White"
+                            FontWeight="Bold"
+                            Click="MinimizeButton_OnClick"
+                            Content="_"/>
+
+                    <Button Grid.Column="3"
+                            Width="36"
+                            Height="26"
+                            Margin="0,4,8,4"
+                            Background="#7F1D1D"
+                            BorderThickness="0"
+                            Foreground="White"
+                            FontWeight="Bold"
+                            Click="CloseButton_OnClick"
+                            Content="X"/>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1" Margin="14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="110"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="110"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Grid.Column="0"
+                           VerticalAlignment="Center"
+                           Foreground="#E5E7EB"
+                           Text="Mover:"/>
+
+                <ComboBox Grid.Row="0"
+                          Grid.Column="1"
+                          Height="28"
+                          Margin="8,0,0,0"
+                          ItemsSource="{Binding AvailableIntervals}"
+                          SelectedItem="{Binding SelectedMoveInterval}"/>
+
+                <TextBlock Grid.Row="0"
+                           Grid.Column="3"
+                           VerticalAlignment="Center"
+                           Foreground="#E5E7EB"
+                           Text="Clique:"/>
+
+                <ComboBox Grid.Row="0"
+                          Grid.Column="4"
+                          Height="28"
+                          Margin="8,0,0,0"
+                          ItemsSource="{Binding AvailableIntervals}"
+                          SelectedItem="{Binding SelectedClickInterval}"/>
+
+                <TextBlock Grid.Row="1"
+                           Grid.Column="0"
+                           Grid.ColumnSpan="2"
+                           Margin="0,12,0,0"
+                           VerticalAlignment="Center"
+                           Foreground="#E5E7EB"
+                           Text="Transparência do app"/>
+
+                <StackPanel Grid.Row="1"
+                            Grid.Column="3"
+                            Grid.ColumnSpan="2"
+                            Margin="0,12,0,0"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <Slider Width="120"
+                            Minimum="0"
+                            Maximum="100"
+                            Value="{Binding TransparencyPercent, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Margin="8,0,0,0"
+                               VerticalAlignment="Center"
+                               Foreground="#E5E7EB"
+                               Text="{Binding TransparencyPercent, StringFormat={}{0:0}%}"/>
+                </StackPanel>
+
+                <CheckBox Grid.Row="2"
+                          Grid.Column="0"
+                          Grid.ColumnSpan="2"
+                          Margin="0,12,0,0"
+                          Foreground="#E5E7EB"
+                          Content="Sempre no topo"
+                          IsChecked="{Binding IsTopMost}"/>
+
+                <TextBlock Grid.Row="2"
+                           Grid.Column="3"
+                           Grid.ColumnSpan="2"
+                           Margin="0,12,0,0"
+                           HorizontalAlignment="Right"
+                           Foreground="#93C5FD"
+                           FontWeight="SemiBold"
+                           Text="{Binding StatusText}"/>
+
+                <Border x:Name="MouseMovementArea"
+                        Grid.Row="4"
+                        Grid.Column="0"
+                        Grid.ColumnSpan="5"
+                        Margin="0,14,0,0"
+                        CornerRadius="8"
+                        BorderBrush="#04023c"
+                        BorderThickness="1"
+                        Background="#04023c">
+                    <Grid>
+                        <TextBlock HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Foreground="#FEE2E2"
+                                   FontWeight="SemiBold"
+                                   Text="Área de movimento e clique"/>
+                    </Grid>
+                </Border>
+
+                <StackPanel Grid.Row="5"
+                            Grid.Column="0"
+                            Grid.ColumnSpan="5"
+                            Margin="0,14,0,0"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Center">
+                    <Button Width="120"
+                            Height="34"
+                            Margin="0,0,10,0"
+                            Background="#2563EB"
+                            BorderThickness="0"
+                            Foreground="White"
+                            FontWeight="SemiBold"
+                            Command="{Binding ToggleCommand}"
+                            Content="{Binding ToggleButtonText}"/>
+
+                    <Button Width="120"
+                            Height="34"
+                            Background="#334155"
+                            BorderThickness="0"
+                            Foreground="White"
+                            FontWeight="SemiBold"
+                            Click="ShowWindowBounds_OnClick"
+                            Content="Atualizar área"/>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
