@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Interop;
 using AppSkyWalker.Models;
 using AppSkyWalker.Services;
 using AppSkyWalker.ViewModels;
@@ -11,10 +12,18 @@ namespace AppSkyWalker;
 
 public partial class MainWindow : Window
 {
+    private const int ToggleTransparencyHotkeyId = 9001;
+    private const uint WmHotkey = 0x0312;
+    private const uint ModAlt = 0x0001;
+    private const uint ModControl = 0x0002;
+    private const uint VkT = 0x54;
+
     private readonly SettingsService _settingsService;
     private readonly MouseAutomationService _mouseAutomationService;
     private readonly TrayIconService _trayIconService;
     private readonly MainViewModel _viewModel;
+    private HwndSource? _hotkeySource;
+    private bool _isTransparencyHotkeyRegistered;
     private bool _isExiting;
 
     public MainWindow()
@@ -47,6 +56,46 @@ public partial class MainWindow : Window
         StateChanged += OnStateChanged;
 
         _viewModel.PropertyChanged += ViewModelOnPropertyChanged;
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+
+        var handle = new WindowInteropHelper(this).Handle;
+        _hotkeySource = HwndSource.FromHwnd(handle);
+        _hotkeySource?.AddHook(ProcessWindowMessage);
+        _isTransparencyHotkeyRegistered = RegisterHotKey(
+            handle,
+            ToggleTransparencyHotkeyId,
+            ModControl | ModAlt,
+            VkT);
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        if (_isTransparencyHotkeyRegistered)
+        {
+            var handle = new WindowInteropHelper(this).Handle;
+            UnregisterHotKey(handle, ToggleTransparencyHotkeyId);
+            _isTransparencyHotkeyRegistered = false;
+        }
+
+        _hotkeySource?.RemoveHook(ProcessWindowMessage);
+        _hotkeySource = null;
+
+        base.OnClosed(e);
+    }
+
+    private IntPtr ProcessWindowMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == WmHotkey && wParam.ToInt32() == ToggleTransparencyHotkeyId)
+        {
+            ToggleFullTransparency();
+            handled = true;
+        }
+
+        return IntPtr.Zero;
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -104,6 +153,19 @@ public partial class MainWindow : Window
     {
         var opacity = (100.0 - _viewModel.TransparencyPercent) / 100.0;
         Opacity = Math.Clamp(opacity, 0.0, 1.0);
+    }
+
+    private void ToggleFullTransparency()
+    {
+        _viewModel.TransparencyPercent = _viewModel.TransparencyPercent >= 100 ? 0 : 100;
+
+        if (_viewModel.TransparencyPercent == 0)
+        {
+            Show();
+            WindowState = WindowState.Normal;
+            ShowInTaskbar = true;
+            Activate();
+        }
     }
 
     private void ToggleAutomation()
@@ -229,4 +291,10 @@ public partial class MainWindow : Window
     {
         UpdateMovementBounds();
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+    private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+    private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 }

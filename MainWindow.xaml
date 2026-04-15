@@ -161,7 +161,7 @@
                            Margin="0,12,0,0"
                            VerticalAlignment="Center"
                            Foreground="#E5E7EB"
-                           Text="Transparência do app"/>
+                           Text="Transparência do app (Ctrl+Alt+T)"/>
 
                 <StackPanel Grid.Row="1"
                             Grid.Column="3"
