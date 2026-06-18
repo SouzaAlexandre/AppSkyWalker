@@ -3,7 +3,6 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Interop;
 using AppSkyWalker.Models;
 using AppSkyWalker.Services;
 using AppSkyWalker.ViewModels;
@@ -12,18 +11,13 @@ namespace AppSkyWalker;
 
 public partial class MainWindow : Window
 {
-    private const int ToggleTransparencyHotkeyId = 9001;
-    private const uint WmHotkey = 0x0312;
-    private const uint ModAlt = 0x0001;
-    private const uint ModControl = 0x0002;
-    private const uint VkT = 0x54;
+    private const double TransparenciaModoNormal = 0;
+    private const double TransparenciaModoInvisivel = 100;
 
     private readonly SettingsService _settingsService;
     private readonly MouseAutomationService _mouseAutomationService;
     private readonly TrayIconService _trayIconService;
     private readonly MainViewModel _viewModel;
-    private HwndSource? _hotkeySource;
-    private bool _isTransparencyHotkeyRegistered;
     private bool _isExiting;
 
     public MainWindow()
@@ -33,7 +27,7 @@ public partial class MainWindow : Window
         _settingsService = new SettingsService();
         var settings = _settingsService.Load();
 
-        _viewModel = new MainViewModel(settings, ToggleAutomation);
+        _viewModel = new MainViewModel(settings, ToggleAutomation, AlternarModoTransparencia);
         DataContext = _viewModel;
 
         _mouseAutomationService = new MouseAutomationService();
@@ -56,46 +50,6 @@ public partial class MainWindow : Window
         StateChanged += OnStateChanged;
 
         _viewModel.PropertyChanged += ViewModelOnPropertyChanged;
-    }
-
-    protected override void OnSourceInitialized(EventArgs e)
-    {
-        base.OnSourceInitialized(e);
-
-        var handle = new WindowInteropHelper(this).Handle;
-        _hotkeySource = HwndSource.FromHwnd(handle);
-        _hotkeySource?.AddHook(ProcessWindowMessage);
-        _isTransparencyHotkeyRegistered = RegisterHotKey(
-            handle,
-            ToggleTransparencyHotkeyId,
-            ModControl | ModAlt,
-            VkT);
-    }
-
-    protected override void OnClosed(EventArgs e)
-    {
-        if (_isTransparencyHotkeyRegistered)
-        {
-            var handle = new WindowInteropHelper(this).Handle;
-            UnregisterHotKey(handle, ToggleTransparencyHotkeyId);
-            _isTransparencyHotkeyRegistered = false;
-        }
-
-        _hotkeySource?.RemoveHook(ProcessWindowMessage);
-        _hotkeySource = null;
-
-        base.OnClosed(e);
-    }
-
-    private IntPtr ProcessWindowMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
-    {
-        if (msg == WmHotkey && wParam.ToInt32() == ToggleTransparencyHotkeyId)
-        {
-            ToggleFullTransparency();
-            handled = true;
-        }
-
-        return IntPtr.Zero;
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -155,19 +109,6 @@ public partial class MainWindow : Window
         Opacity = Math.Clamp(opacity, 0.0, 1.0);
     }
 
-    private void ToggleFullTransparency()
-    {
-        _viewModel.TransparencyPercent = _viewModel.TransparencyPercent >= 100 ? 0 : 100;
-
-        if (_viewModel.TransparencyPercent == 0)
-        {
-            Show();
-            WindowState = WindowState.Normal;
-            ShowInTaskbar = true;
-            Activate();
-        }
-    }
-
     private void ToggleAutomation()
     {
         UpdateMovementBounds();
@@ -225,11 +166,31 @@ public partial class MainWindow : Window
         UpdateMovementBounds();
     }
 
+    public void RestaurarJanelaPrincipal()
+    {
+        RestoreFromTray();
+        Topmost = true;
+        Topmost = _viewModel.IsTopMost;
+        Focus();
+    }
+
     private void ExitApplication()
     {
         _isExiting = true;
+        ShowInTaskbar = false;
         _trayIconService.Hide();
+        _mouseAutomationService.Stop();
+        _viewModel.IsRunning = false;
+        UpdateStatus();
+
+        if (System.Windows.Application.Current is App app)
+        {
+            app.EncerrarAplicacao();
+            return;
+        }
+
         Close();
+        System.Windows.Application.Current.Shutdown();
     }
 
     private void MinimizeToTray()
@@ -287,14 +248,20 @@ public partial class MainWindow : Window
         MinimizeToTray();
     }
 
+    private void ExitButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        ExitApplication();
+    }
+
     private void ShowWindowBounds_OnClick(object sender, RoutedEventArgs e)
     {
         UpdateMovementBounds();
     }
 
-    [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
-    private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
-
-    [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
-    private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+    private void AlternarModoTransparencia()
+    {
+        _viewModel.TransparencyPercent = _viewModel.TransparencyPercent >= TransparenciaModoInvisivel
+            ? TransparenciaModoNormal
+            : TransparenciaModoInvisivel;
+    }
 }

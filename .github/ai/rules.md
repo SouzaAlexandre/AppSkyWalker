@@ -60,5 +60,12 @@
 ## next_actions
 - Manter `runtime_context`, `current_plan` e `decision_log` atualizados a cada execução relevante.
 
+## prompt_history_rule
+- A cada novo prompt recebido, registrar em `/.github/history/prompts_history.yaml`.
+- Formato YAML otimizado (chaves curtas, sequência em lista):
+  - `- t: "YYYY-MM-DD HH:MM:SS"`
+  - `  p: "<prompt>"`
+- Registrar antes das alterações técnicas principais da tarefa corrente.
+
 ## updates_to_active_context
 - Documento inicial criado.

@@ -10,6 +10,7 @@ namespace AppSkyWalker.ViewModels;
 public sealed class MainViewModel : INotifyPropertyChanged
 {
     private readonly Action _toggleAction;
+    private readonly Action _alternarModoTransparenciaAction;
     private double _selectedMoveInterval;
     private double _selectedClickInterval;
     private double _transparencyPercent;
@@ -17,9 +18,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _isTopMost;
     private string _statusText = "Inativo";
 
-    public MainViewModel(AppSettings settings, Action toggleAction)
+    public MainViewModel(AppSettings settings, Action toggleAction, Action alternarModoTransparenciaAction)
     {
         _toggleAction = toggleAction;
+        _alternarModoTransparenciaAction = alternarModoTransparenciaAction;
 
         AvailableIntervals = new ObservableCollection<double>(
             Enumerable.Range(0, 19).Select(i => 1.0 + (i * 0.5)));
@@ -30,11 +32,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _isTopMost = settings.KeepOnTop;
 
         ToggleCommand = new RelayCommand(_ => _toggleAction());
+        AlternarModoTransparenciaCommand = new RelayCommand(_ => _alternarModoTransparenciaAction());
     }
 
     public ObservableCollection<double> AvailableIntervals { get; }
 
     public ICommand ToggleCommand { get; }
+
+    public ICommand AlternarModoTransparenciaCommand { get; }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

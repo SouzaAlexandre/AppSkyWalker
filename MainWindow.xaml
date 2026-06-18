@@ -15,6 +15,10 @@
         AllowsTransparency="True"
         Background="Transparent"
         ShowInTaskbar="True">
+    <Window.InputBindings>
+        <KeyBinding Key="F10" Modifiers="Control" Command="{Binding AlternarModoTransparenciaCommand}"/>
+        <KeyBinding Key="T" Modifiers="Control+Shift" Command="{Binding AlternarModoTransparenciaCommand}"/>
+    </Window.InputBindings>
     <Window.Resources>
         <SolidColorBrush x:Key="ComboBackgroundBrush" Color="#a1a1a1"/>
         <SolidColorBrush x:Key="ComboForegroundBrush" Color="#a1a1a1"/>
@@ -72,6 +76,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
                     <Image Grid.Column="0"
@@ -102,12 +107,23 @@
                             Width="36"
                             Height="26"
                             Margin="0,4,8,4"
-                            Background="#7F1D1D"
+                            Background="#20375C"
                             BorderThickness="0"
                             Foreground="White"
                             FontWeight="Bold"
                             Click="CloseButton_OnClick"
                             Content="X"/>
+
+                        <Button Grid.Column="4"
+                            Width="44"
+                            Height="26"
+                            Margin="0,4,8,4"
+                            Background="#334155"
+                            BorderThickness="0"
+                            Foreground="White"
+                            FontWeight="Bold"
+                            Click="ExitButton_OnClick"
+                            Content="Sair"/>
                 </Grid>
             </Border>
 
@@ -155,29 +171,38 @@
                           ItemsSource="{Binding AvailableIntervals}"
                           SelectedItem="{Binding SelectedClickInterval}"/>
 
-                <TextBlock Grid.Row="1"
-                           Grid.Column="0"
-                           Grid.ColumnSpan="2"
-                           Margin="0,12,0,0"
-                           VerticalAlignment="Center"
-                           Foreground="#E5E7EB"
-                           Text="Transparência do app (Ctrl+Alt+T)"/>
+                <Grid Grid.Row="1"
+                      Grid.Column="0"
+                      Grid.ColumnSpan="5"
+                      Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Row="1"
-                            Grid.Column="3"
-                            Grid.ColumnSpan="2"
-                            Margin="0,12,0,0"
-                            Orientation="Horizontal"
-                            VerticalAlignment="Center">
-                    <Slider Width="120"
-                            Minimum="0"
-                            Maximum="100"
-                            Value="{Binding TransparencyPercent, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBlock Margin="8,0,0,0"
+                    <TextBlock Grid.Column="0"
                                VerticalAlignment="Center"
                                Foreground="#E5E7EB"
-                               Text="{Binding TransparencyPercent, StringFormat={}{0:0}%}"/>
-                </StackPanel>
+                               Text="Transparência do app (Ctrl+F10 ou Ctrl+Shift+T)"/>
+
+                    <Grid Grid.Column="1"
+                          VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="88"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Slider Grid.Column="0"
+                                Minimum="0"
+                                Maximum="100"
+                                Value="{Binding TransparencyPercent, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Grid.Column="1"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="#E5E7EB"
+                                   Text="{Binding TransparencyPercent, StringFormat={}{0:0}%}"/>
+                    </Grid>
+                </Grid>
 
                 <CheckBox Grid.Row="2"
                           Grid.Column="0"

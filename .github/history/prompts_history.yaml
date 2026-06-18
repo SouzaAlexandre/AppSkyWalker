@@ -1,0 +1,11 @@
+prompts:
+  - t: "2026-05-11 00:00:00"
+    p: "Preciso que existam três nova funcionalidades neste projeto que são: 1. implementar um botão que feche a aplicação sem colocar ela na bandeja do sistema, ou seja, que feche a aplicação completamente. 2. Atalhos de teclado para trocar entre o modo totalmente transparente e o modo normal da aplicação. 3. Adicionar a funcionalidade que impeça a abertura de múltiplas instâncias da aplicação, ou seja, se a aplicação já estiver aberta, ao tentar abrir novamente, ela deve apenas focar na janela já aberta em vez de criar uma nova instância. Coloque uma regra para que cada vez que seja feito um prompt novo este seja gravado no arquivo .github/history/prompts_history.txt, onde cada linha do arquivo deve conter o prompt e a data/hora em que ele foi criado. O formato da data/hora deve ser \"YYYY-MM-DD HH:MM:SS\"."
+  - t: "2026-05-11 17:06:56"
+    p: "Mais uma isntrução o pronpt gravado no historico deve ser gravado em yamal otimizado"
+  - t: "2026-05-11 17:21:15"
+    p: "Correções e melhorias: 1. Botões e controles não devem ser vermelhos, siga as cores padrão dos outros preexistentes. 2. o controle de transparência está passando da borda do formulário, deve ser ajustado isto."
+  - t: "2026-05-11 17:31:07"
+    p: "O controle de transparencia continua saindo da janela da aplicação"
+  - t: "2026-05-11 17:33:08"
+    p: "O botão de sair da aplicação não esta fechando a aplicação me obrigando a ter de matar manualmente a aplicação"
